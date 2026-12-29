@@ -2233,7 +2233,7 @@ export const makeMessagesSocket = (config) => {
                 buttons: opts.buttons.map(b => ({
                     id: b.id ?? b.buttonId,
                     displayText: b.text ?? b.displayText ?? b.buttonText?.displayText,
-                    ...(b.type ? { type: b.type } : {}),
+                    ...(typeof b.type === 'string' ? { type: b.type } : {}),
                     ...(b.url ? { url: b.url } : {}),
                     ...(b.couponCode ?? b.copy ? { couponCode: b.couponCode ?? b.copy } : {}),
                     ...(b.phoneNumber ?? b.phone ? { phoneNumber: b.phoneNumber ?? b.phone } : {}),
