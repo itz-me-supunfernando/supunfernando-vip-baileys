@@ -2576,11 +2576,13 @@ export const generateWAMessageContent = async (message, options) => {
         const messageType = Object.keys(m)[0];
         const key = m[messageType];
         const externalAdReply = await normalizeExternalAdReply(message.externalAdReply, options.logger);
-        if ('contextInfo' in key && !!key.contextInfo) {
-            key.contextInfo.externalAdReply = { ...key.contextInfo.externalAdReply, ...externalAdReply };
-        }
-        else if (key) {
-            key.contextInfo = { externalAdReply };
+        if (key && typeof key === 'object') {
+            if ('contextInfo' in key && !!key.contextInfo) {
+                key.contextInfo.externalAdReply = { ...key.contextInfo.externalAdReply, ...externalAdReply };
+            }
+            else {
+                key.contextInfo = { externalAdReply };
+            }
         }
     }
     if ((hasOptionalProperty(message, 'mentions') && message.mentions?.length) ||
@@ -2793,15 +2795,17 @@ export const generateWAMessageFromContent = (jid, message, options) => {
         if (typeof quotedContent === 'object' && quotedContent && 'contextInfo' in quotedContent) {
             delete quotedContent.contextInfo;
         }
-        const contextInfo = ('contextInfo' in innerMessage[key] && innerMessage[key]?.contextInfo) || {};
-        contextInfo.participant = jidNormalizedUser(participant);
-        contextInfo.stanzaId = quoted.key.id;
-        contextInfo.quotedMessage = quotedMsg;
+        if (innerMessage[key] && typeof innerMessage[key] === 'object') {
+            const contextInfo = ('contextInfo' in innerMessage[key] && innerMessage[key]?.contextInfo) || {};
+            contextInfo.participant = jidNormalizedUser(participant);
+            contextInfo.stanzaId = quoted.key.id;
+            contextInfo.quotedMessage = quotedMsg;
 
-        if (!isNewsletter && jid !== quoted.key.remoteJid) {
-            contextInfo.remoteJid = quoted.key.remoteJid;
+            if (!isNewsletter && jid !== quoted.key.remoteJid) {
+                contextInfo.remoteJid = quoted.key.remoteJid;
+            }
+            innerMessage[key].contextInfo = contextInfo;
         }
-        innerMessage[key].contextInfo = contextInfo;
     }
     if (
 
