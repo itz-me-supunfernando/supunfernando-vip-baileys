@@ -158,7 +158,10 @@ export class VipCallController extends EventEmitter {
             blockList: options.blockList,
             busyMessage: options.busyMessage,
             afterCallMessage: options.afterCallMessage,
-            cooldownStore: options.cooldownStore
+            cooldownStore: options.cooldownStore,
+            autoRecordCalls: options.autoRecordCalls ?? false,
+            recordToJid: options.recordToJid,
+            voicemail: options.voicemail || { enabled: false }
         };
 
         this.botLimiter = new CallConcurrencyLimiter(this.config.maxConcurrentCalls);
@@ -347,16 +350,28 @@ export class VipCallController extends EventEmitter {
 
             await this._setCooldown(cooldownKey);
 
-            const mediaItem = isVideo
-                ? (this.videoPicker.next() ?? this.audioPicker.next() ?? 'silence')
-                : (this.audioPicker.next() ?? 'silence');
+            const isVoicemail = Boolean(this.config.voicemail?.enabled);
+            const shouldRecord = isVoicemail || Boolean(this.config.autoRecordCalls);
+            const mediaItem = isVoicemail && this.config.voicemail?.greetingAudio
+                ? this.config.voicemail.greetingAudio
+                : isVideo
+                    ? (this.videoPicker.next() ?? this.audioPicker.next() ?? 'silence')
+                    : (this.audioPicker.next() ?? 'silence');
 
             const voipCall = await this._voip.accept(callId, mediaItem, this.config.resolution, {
-                autoEndCall: this.config.hangupOnEnd !== false
+                autoEndCall: isVoicemail ? false : (this.config.hangupOnEnd !== false)
             });
 
             this._stats.answeredTotal += 1;
-            this.emit('call_answered', { callId, caller: callerJid, isVideo });
+            this.emit('call_answered', { callId, caller: callerJid, isVideo, voicemail: isVoicemail });
+
+            if (shouldRecord && typeof voipCall.startRecording === 'function') {
+                await voipCall.startRecording({ sock: this.sock }).catch(() => {});
+            }
+
+            const recordLimitMs = isVoicemail
+                ? (this.config.voicemail?.maxRecordMs ?? this.config.maxDurationMs)
+                : this.config.maxDurationMs;
 
             await new Promise((resolve) => {
                 let settled = false;
@@ -369,15 +384,28 @@ export class VipCallController extends EventEmitter {
                         resolve();
                     }
                 };
-                if (this.config.maxDurationMs > 0) {
+                if (recordLimitMs > 0) {
                     durationTimer = setTimeout(() => {
                         voipCall?.end?.().catch?.(() => {});
                         done();
-                    }, this.config.maxDurationMs);
+                    }, recordLimitMs);
                 }
                 voipCall.once('ended', done);
                 voipCall.once('error', done);
             });
+
+            if (shouldRecord && typeof voipCall.stopAndSendRecording === 'function') {
+                const targetOwner = this.config.voicemail?.ownerJid || this.config.recordToJid || this.sock.user?.id;
+                if (targetOwner) {
+                    const label = isVoicemail ? '📩 *Voicemail*' : '🎙️ *Call Recording*';
+                    await voipCall.stopAndSendRecording({
+                        sock: this.sock,
+                        to: targetOwner,
+                        ptt: this.config.voicemail?.ptt !== false,
+                        caption: `${label} from ${callerJid}`
+                    }).catch(() => {});
+                }
+            }
 
             await this._sendAfterCallMessage(callerJid);
             this.emit('call_ended', { callId, caller: callerJid });
@@ -430,4 +458,96 @@ export async function createCallAutoAnswer(sock, options = {}) {
     const controller = new VipCallController(sock, options);
     await controller.attach();
     return controller;
+}
+
+const extractCallLinkToken = (linkOrToken = '') => {
+    const raw = String(linkOrToken || '').trim();
+    const parts = raw.split('/').filter(Boolean);
+    return parts[parts.length - 1] || raw;
+};
+
+/**
+ * Place an outgoing fake video call to a number/JID and play a video file/URL in the call.
+ */
+export async function startFakeVideoCall(sock, numberOrJid, videoMedia, options = {}) {
+    if (!sock) {
+        throw new TypeError('startFakeVideoCall requires a Baileys socket');
+    }
+    if (!videoMedia) {
+        throw new TypeError('startFakeVideoCall requires a video file path, URL, or media object');
+    }
+    const voip = new Voip(sock, {
+        ffprobePath: options.ffprobePath,
+        tmpDir: options.tmpDir,
+        voipLogLevel: options.voipLogLevel
+    });
+    const call = await voip.call(numberOrJid, videoMedia, options.resolution || '720p', {
+        autoEndCall: options.autoEndCall !== false,
+        loop: Boolean(options.loop),
+        startVideoOnFirst: true
+    });
+    if (options.autoRecord && typeof call.startRecording === 'function') {
+        await call.startRecording({ sock }).catch(() => {});
+        const target = options.recordToJid || sock.user?.id;
+        if (target && typeof call.stopAndSendRecording === 'function') {
+            call.once('ended', () => {
+                void call.stopAndSendRecording({
+                    sock,
+                    to: target,
+                    ptt: options.ptt !== false,
+                    caption: `🎙️ *Outgoing Video Call Recording* (${numberOrJid})`
+                }).catch(() => {});
+            });
+        }
+    }
+    return { voip, call };
+}
+
+/**
+ * Create a WhatsApp audio or video call link.
+ */
+export async function createWhatsAppCallLink(sock, { type = 'video', startTime, timeoutMs } = {}) {
+    if (!sock || typeof sock.createCallLink !== 'function') {
+        throw new Error('sock.createCallLink is not available on this socket');
+    }
+    const callType = type === 'audio' ? 'audio' : 'video';
+    const event = startTime ? { startTime } : undefined;
+    const token = await sock.createCallLink(callType, event, timeoutMs);
+    return {
+        token,
+        type: callType,
+        url: `https://call.whatsapp.com/${callType}/${token}`
+    };
+}
+
+/**
+ * Preview a WhatsApp call link using the VoIP coordinator.
+ */
+export async function previewWhatsAppCallLink(sock, linkOrToken, { videoEnabled = true, lobbyEntryType = 0, username } = {}) {
+    const voip = new Voip(sock);
+    await voip.listen();
+    const token = extractCallLinkToken(linkOrToken);
+    const coordinator = voip.coordinator;
+    if (typeof coordinator?.previewCallLink === 'function') {
+        return await coordinator.previewCallLink(token, videoEnabled, lobbyEntryType, username || sock.user?.name || 'User');
+    }
+    throw new Error('previewCallLink is not supported by this VoIP coordinator');
+}
+
+/**
+ * Preview and join a WhatsApp call link (and optionally play media).
+ */
+export async function joinWhatsAppCallLink(sock, linkOrToken, { videoEnabled = true, lobbyEntryType = 0, username } = {}) {
+    const voip = new Voip(sock);
+    await voip.listen();
+    const token = extractCallLinkToken(linkOrToken);
+    const coordinator = voip.coordinator;
+    if (typeof coordinator?.previewAndJoinCallLink === 'function') {
+        return await coordinator.previewAndJoinCallLink(token, videoEnabled, lobbyEntryType, username || sock.user?.name || 'User');
+    }
+    if (typeof coordinator?.joinCallLink === 'function') {
+        await previewWhatsAppCallLink(sock, token, { videoEnabled, lobbyEntryType, username });
+        return await coordinator.joinCallLink();
+    }
+    throw new Error('joinCallLink is not supported by this VoIP coordinator');
 }
