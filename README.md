@@ -1954,11 +1954,19 @@ await sock.newsletterTheme('120363000000000000@newsletter', {
 await sock.newsletterTheme('120363000000000000@newsletter', { type: 'reset' })
 ```
 
-### 5. View-Once Voice & Text Messages
+### 5. View-Once Voice, Text & Sticker Messages
 ```javascript
+// View-once voice
 await sock.sendViewOnceVoice(jid, fs.readFileSync('./voice.ogg'))
 await sock.sendMessage(jid, { viewOnceVoice: './voice.ogg' })
-await sock.sendMessage(jid, { text: 'Secret one-time text', viewOnce: true })
+
+// View-once text
+await sock.sendViewOnceText(jid, 'Secret one-time text', { title: 'VIEW ONCE' })
+await sock.sendMessage(jid, { viewOnceText: 'Secret one-time text' })
+
+// View-once sticker
+await sock.sendViewOnceSticker(jid, fs.readFileSync('./sticker.webp'))
+await sock.sendMessage(jid, { viewOnceSticker: './sticker.webp' })
 ```
 
 ### 6. On-Device Scam Alert (`scamAlert`)
@@ -2087,6 +2095,84 @@ const sock = makeWASocket({
 // Or toggle dynamically:
 await sock.enableAutoCallAnswer({ mode: 'audio', audioSource: './greeting.mp3' })
 sock.disableAutoCallAnswer()
+```
+
+---
+
+## 🆕 Status Hide/Unhide, View-Once, Newsletter & Report Examples
+
+### 1. Contact, Group & Newsletter Status Hide / Unhide
+```javascript
+// Contact status mute / unmute (hide / unhide)
+await sock.muteStatus('94770000000@s.whatsapp.net')        // hide contact status
+await sock.unmuteStatus('94770000000@s.whatsapp.net')      // unhide contact status
+
+// Group status hide / unhide
+await sock.groupHideStatus('120363000000000000@g.us')      // hide group status
+await sock.groupUnhideStatus('120363000000000000@g.us')    // unhide group status
+
+// Newsletter (channel) status hide / unhide
+await sock.newsletterHideStatus('120363000000000000@newsletter')
+await sock.newsletterUnhideStatus('120363000000000000@newsletter')
+```
+
+### 2. View-Once Text, Voice & Sticker
+```javascript
+// View-once text (renders as view-once card image; pass { wrap: false } for plain text)
+await sock.sendViewOnceText(jid, 'Hello! This disappears after viewing.', {
+    title: 'SECRET NOTE',
+    background: '#0f172a',
+    card: '#1e293b',
+    color: '#f8fafc'
+})
+await sock.sendMessage(jid, { viewOnceText: 'Quick view-once text' })
+
+// View-once voice
+await sock.sendViewOnceVoice(jid, fs.readFileSync('./voice.ogg'))
+await sock.sendMessage(jid, { viewOnceVoice: './voice.ogg' })
+
+// View-once sticker (Buffer, file path, URL, or quoted sticker message)
+await sock.sendViewOnceSticker(jid, fs.readFileSync('./sticker.webp'))
+await sock.sendMessage(jid, { viewOnceSticker: './sticker.webp' })
+```
+
+### 3. Newsletter Status & Star/Unstar Messages
+```javascript
+const chJid = '120363000000000000@newsletter'
+
+// Send, react, revoke & fetch channel status
+const statusMsg = await sock.newsletterSendStatus(chJid, { text: 'Channel status update!' })
+await sock.newsletterReactStatus(chJid, '123', '🔥')
+await sock.newsletterRevokeStatus(chJid, statusMsg.key.id)
+const statuses = await sock.newsletterFetchStatus(chJid, { count: 20 })
+const statusUpdates = await sock.newsletterFetchStatusUpdates(chJid, { count: 20 })
+
+// Star / unstar channel messages
+await sock.newsletterStarMessage(chJid, ['101', '102'])
+await sock.newsletterUnstarMessage(chJid, ['101', '102'])
+```
+
+### 4. WhatsApp Report Features
+```javascript
+const contactJid = '94770000000@s.whatsapp.net'
+const groupJid = '120363000000000000@g.us'
+const adminJid = '94771111111@s.whatsapp.net'
+const memberJid = '94772222222@s.whatsapp.net'
+const channelJid = '120363000000000000@newsletter'
+
+// Contact & contact message report
+await sock.reportContact(contactJid, { block: true, deleteChat: true })
+await sock.reportContactMessage(contactJid, [msg.key])
+
+// Group, group admin, group member & group message report
+await sock.reportGroup(groupJid)
+await sock.reportGroupAdmin(groupJid, adminJid)
+await sock.reportGroupMember(groupJid, memberJid)
+await sock.reportGroupMessage(groupJid, [groupMsg.key])
+
+// Channel & channel message report
+await sock.reportChannel(channelJid)
+await sock.reportChannelMessage(channelJid, ['105'])
 ```
 
 ---

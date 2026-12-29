@@ -72,6 +72,17 @@ export function makeNewsletterSocket(config: any): {
     }>;
     newsletterMute: (jid: any) => Promise<any>;
     newsletterUnmute: (jid: any) => Promise<any>;
+    newsletterHideStatus: (jid: string, hide?: boolean) => Promise<void>;
+    newsletterUnhideStatus: (jid: string) => Promise<void>;
+    channelHideStatus: (jid: string, hide?: boolean) => Promise<void>;
+    channelUnhideStatus: (jid: string) => Promise<void>;
+    newsletterSendStatus: (jid: string, content: any, options?: { messageId?: string }) => Promise<any>;
+    newsletterReactStatus: (jid: string, parentServerId: string | number, reaction?: string) => Promise<any>;
+    newsletterRevokeStatus: (jid: string, statusId: string) => Promise<any>;
+    newsletterFetchStatus: (jid: string, options?: { count?: number; before?: string | number; after?: string | number }) => Promise<any>;
+    newsletterFetchStatusUpdates: (jid: string, options?: { count?: number; since?: string | number; before?: string | number; after?: string | number }) => Promise<any>;
+    newsletterStarMessage: (jid: string, messageOrIds: any, starred?: boolean, fromMe?: boolean) => Promise<void>;
+    newsletterUnstarMessage: (jid: string, messageOrIds: any, fromMe?: boolean) => Promise<void>;
     newsletterUpdateName: (jid: any, name: any) => Promise<any>;
     newsletterUpdateReactions: (jid: string, setting: 'ALL' | 'BASIC' | 'NONE' | 'BLOCKLIST') => Promise<any>;
     newsletterUpdateDescription: (jid: any, description: any) => Promise<any>;

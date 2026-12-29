@@ -8,4 +8,5 @@ export namespace Browsers {
     function androidPhone(browser: any): any[];
     function appropriate(browser: any): any[];
 }
+export function sanitizeBrowser(browser: any): any[];
 export function getPlatformId(browser: any): string;

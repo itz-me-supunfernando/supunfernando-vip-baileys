@@ -1,6 +1,8 @@
 /* supunfernando-vip-baileys — Maintained by Mr. Supun Fernando (https://supunofc.site). */
 export function makeGroupsSocket(config: any): {
     groupQuery: (jid: any, type: any, content: any) => Promise<any>;
+    groupHideStatus: (jid: string, hide?: boolean) => Promise<void>;
+    groupUnhideStatus: (jid: string) => Promise<void>;
     groupMetadata: (jid: any) => Promise<{
         id: any;
         notify: any;
