@@ -24,7 +24,21 @@ export const executeWMexQuery = async (variables, queryId, dataPath, query, gene
     const result = await wMexQuery(variables, queryId, query, generateMessageTag);
     const child = getBinaryNodeChild(result, 'result');
     if (child?.content) {
-        const data = JSON.parse(child.content.toString());
+        const rawText = Buffer.isBuffer(child.content)
+            ? child.content.toString('utf8')
+            : String(child.content);
+        let data;
+        try {
+            data = JSON.parse(rawText);
+        } catch {
+            const jsonStart = rawText.indexOf('{');
+            const jsonEnd = rawText.lastIndexOf('}');
+            if (jsonStart !== -1 && jsonEnd > jsonStart) {
+                data = JSON.parse(rawText.slice(jsonStart, jsonEnd + 1));
+            } else {
+                throw new Boom(`Invalid JSON in WMEX response: ${rawText.slice(0, 80)}`, { statusCode: 400, data: result });
+            }
+        }
         if (data.errors && data.errors.length > 0) {
             const errorMessages = data.errors.map((err) => err.message || 'Unknown error').join(', ');
             const firstError = data.errors[0];
