@@ -10,7 +10,7 @@ export * from './Utils/index.js';
 export * from './Utils/zeus-helpers.js';
 export * from './Utils/sticker-audio.js';
 export * from './Utils/use-keyv-auth-state.js';
-export * from './Utils/scam-alert.js';
+export { analyzeMessageForScam, attachScamAlert } from './Utils/scam-alert.js';
 export * from './Utils/calendar-call.js';
 export * from './Utils/vip-dock.js';
 export { createAutoStatusHandler, markStatusSeen, resolveStatusParticipant, reactToStatus as reactToStatusWithVerification } from './Utils/status.js';
@@ -49,13 +49,13 @@ export { CHAT_THEMES, buildNativeMenuContent, buildButtonsMessageContent, buildL
 export { sPR, makePrivateRelay } from './Socket/spr.js';
 export { makeWWeb } from './Socket/wweb.js';
 
-const builderMembers = [
+const builderMembers: [string, unknown][] = ([
     ...Object.entries(messageBuilderExtras),
     ...Object.entries(metaAiSections),
     ...Object.entries(botSignature),
     ...Object.entries(nativeFlow),
-    ['nativeFlowButtonsViolateConstraints', nativeFlowButtonsViolateConstraints]
-].filter(([name]) => name !== 'default');
+    ['nativeFlowButtonsViolateConstraints', nativeFlowButtonsViolateConstraints] as [string, unknown]
+]).filter(([name]) => name !== 'default');
 
 for (const builder of [Button, ButtonV2, Carousel, AIRich, Toolkit]) {
     for (const [name, member] of builderMembers) {
