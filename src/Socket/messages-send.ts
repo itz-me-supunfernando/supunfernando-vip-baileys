@@ -105,7 +105,7 @@ export const buildListMessageContent = (opts) => {
                                     header: r.header,
                                     title: r.title,
                                     description: r.description,
-                                    id: r.id
+                                    id: r.id ?? r.rowId
                                 }))
                             }))
                         })
@@ -1698,6 +1698,41 @@ export const makeMessagesSocket = (config) => {
 
             if (content?.interactive && typeof content.interactive === 'object' && !Array.isArray(jid)) {
                 content = normalizeInteractivePayload(content);
+            }
+
+            if (content?.aiRich && typeof content.aiRich === 'object' && !Array.isArray(jid)) {
+                const ar = content.aiRich;
+                const rich = new AIRich(sockWithSend);
+                if (ar.text !== undefined && ar.text !== null && String(ar.text) !== '') {
+                    rich.addText(ar.title ? `*${ar.title}*\n\n${ar.text}` : String(ar.text));
+                } else if (ar.title && !ar.code && !ar.table) {
+                    rich.addText(String(ar.title));
+                }
+                if (ar.code !== undefined && ar.code !== null) {
+                    if (ar.title && !ar.text) {
+                        rich.addText(`*${ar.title}*`);
+                    }
+                    rich.addCode(ar.language || 'javascript', String(ar.code));
+                }
+                if (Array.isArray(ar.table)) {
+                    if (ar.title && !ar.text) {
+                        rich.addText(`*${ar.title}*`);
+                    }
+                    rich.addTable(ar.table);
+                }
+                if (Array.isArray(ar.sources) && ar.sources.length) {
+                    rich.addSource(ar.sources);
+                }
+                if (ar.tip) {
+                    rich.addTip(ar.tip);
+                }
+                if (ar.metadata) {
+                    rich.addMetadata(ar.metadata);
+                }
+                if (Array.isArray(ar.suggestions) && ar.suggestions.length) {
+                    rich.addSuggest(ar.suggestions);
+                }
+                return await rich.send(jid, options);
             }
 
             if (content?.ptt === true && Buffer.isBuffer(content.audio) && content.convertVoiceNote !== false && !isOggOpus(content.audio)) {
