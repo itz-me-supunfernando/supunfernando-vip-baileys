@@ -7,6 +7,7 @@ import * as nativeFlow from './Utils/native-flow.js';
 import { nativeFlowButtonsViolateConstraints } from './Utils/messages.js';
 export * from '../WAProto/index.js';
 export * from './Utils/index.js';
+export * from './Utils/zeus-helpers.js';
 export * from './Utils/sticker-audio.js';
 export * from './Utils/use-keyv-auth-state.js';
 export * from './Utils/scam-alert.js';

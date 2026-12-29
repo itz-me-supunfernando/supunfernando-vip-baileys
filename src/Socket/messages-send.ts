@@ -9,6 +9,7 @@ import { aggregateMessageKeysNotFromMe, assertMediaContent, assertMeId, bindWait
 import { AssociationType } from '../Types/index.js';
 import { makeStatusMentionMessage } from '../Utils/modern-messages.js';
 import { prepareAudioStickerMessage } from '../Utils/messages.js';
+import { convertToVoiceNote, isOggOpus, makeStickerPack, normalizeInteractivePayload } from '../Utils/zeus-helpers.js';
 import { buildStatusReaction, buildStatusReceiptTargets, STATUS_BROADCAST_JID, statusPosterJid } from '../Utils/status-helpers.js';
 import { buildStickerReactionMessage, clampStickerReactionCount } from '../Utils/sticker-reaction.js';
 import { commitSenderKeyDelivery, pickSenderKeyRecipients, senderKeyResetSummary } from '../Utils/sender-key-memory.js';
@@ -1666,6 +1667,48 @@ export const makeMessagesSocket = (config) => {
                 return sendHD(jid, content, options);
             }
 
+            if ((content?.rawMessage || content?.raw === true) && !Array.isArray(jid)) {
+                const rawObj = content.rawMessage
+                    ? content.rawMessage
+                    : (() => {
+                        const { raw, ...rest } = content;
+                        return rest;
+                    })();
+                const rawProto = proto.Message.fromObject(rawObj);
+                const fullMsg = generateWAMessageFromContent(jid, rawProto, {
+                    logger,
+                    userJid,
+                    ...options,
+                    messageId: options.messageId || generateMessageIDV2(userJid)
+                });
+                await relayMessage(jid, fullMsg.message, {
+                    messageId: fullMsg.key.id,
+                    useCachedGroupMetadata: options.useCachedGroupMetadata,
+                    statusJidList: options.statusJidList,
+                    additionalAttributes: options.additionalAttributes,
+                    additionalNodes: options.additionalNodes
+                });
+                if (config.emitOwnEvents) {
+                    process.nextTick(() => {
+                        messageMutex.mutex(() => upsertMessage(fullMsg, 'append'));
+                    });
+                }
+                return fullMsg;
+            }
+
+            if (content?.interactive && typeof content.interactive === 'object' && !Array.isArray(jid)) {
+                content = normalizeInteractivePayload(content);
+            }
+
+            if (content?.ptt === true && Buffer.isBuffer(content.audio) && content.convertVoiceNote !== false && !isOggOpus(content.audio)) {
+                const converted = await convertToVoiceNote(content.audio);
+                content = {
+                    ...content,
+                    audio: converted,
+                    mimetype: 'audio/ogg; codecs=opus'
+                };
+            }
+
             if (content?.image && content?.video && !Array.isArray(jid)) {
                 return sendImgVid(jid, content, options);
             }
@@ -2260,6 +2303,66 @@ export const makeMessagesSocket = (config) => {
                 throw new Boom('sendInteractiveMessage requires a content object', { statusCode: 400 });
             }
             return sockWithSend.sendMessage(jid, content, options);
+        },
+        sendInteractive: async (jid, content, options = {}) => {
+            const payload = normalizeInteractivePayload(content);
+            const msgOpts = content?.quoted && !options?.quoted ? { ...options, quoted: content.quoted } : options;
+            return sockWithSend.sendMessage(jid, payload, msgOpts);
+        },
+        sendPreview: async (jid, url, previewOpts = {}, options = {}) => {
+            if (typeof url !== 'string' || !url.trim()) {
+                throw new Boom('sendPreview requires a URL string', { statusCode: 400 });
+            }
+            let linkInfo;
+            try {
+                linkInfo = await getUrlInfo(url, {
+                    thumbnailWidth: 192,
+                    fetchOpts: { timeout: 5000 },
+                    uploadImage: waUploadToServer,
+                    logger
+                });
+            } catch {
+                linkInfo = undefined;
+            }
+            const resolvedUrl = previewOpts.canonicalUrl || linkInfo?.['canonical-url'] || url;
+            const title = previewOpts.title ?? linkInfo?.title ?? resolvedUrl;
+            const description = previewOpts.description ?? linkInfo?.description ?? '';
+            const text = previewOpts.text ?? url;
+            return sockWithSend.sendMessage(jid, {
+                rawMessage: {
+                    extendedTextMessage: {
+                        text,
+                        matchedText: url,
+                        canonicalUrl: resolvedUrl,
+                        title,
+                        description,
+                        ...(linkInfo?.jpegThumbnail ? { jpegThumbnail: linkInfo.jpegThumbnail } : {}),
+                        ...(previewOpts.contextInfo ? { contextInfo: previewOpts.contextInfo } : {})
+                    }
+                }
+            }, options);
+        },
+        sendStickerPack: async (jid, packOpts, options = {}) => {
+            return sockWithSend.sendMessage(jid, makeStickerPack(packOpts), options);
+        },
+        sendAudioSticker: async (jid, content, options = {}) => {
+            if (content && typeof content === 'object' && !content.sticker && !content.stickerMessage && content.audio) {
+                return sockWithSend.sendMessage(jid, {
+                    audio: content.audio,
+                    mimetype: content.mimetype || 'audio/ogg; codecs=opus',
+                    ptt: false
+                }, options);
+            }
+            return sockWithSend.sendStAudioMessage(jid, content, options);
+        },
+        resendOutboundMessage: async (messageId, jidOverride) => {
+            const cached = outboundResendCache.get(messageId);
+            if (!cached) {
+                throw new Boom(`Outbound message ${messageId} not found in resend cache`, { statusCode: 404 });
+            }
+            const targetJid = jidOverride || cached.jid;
+            await relayMessage(targetJid, cached.message, { messageId });
+            return { key: { remoteJid: targetJid, fromMe: true, id: messageId }, message: cached.message };
         },
         sendIosButtons: async (jid, content, options = {}) => {
             if (!content || typeof content !== 'object') {

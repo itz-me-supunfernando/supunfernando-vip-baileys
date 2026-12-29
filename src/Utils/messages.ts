@@ -17,6 +17,7 @@ import { buildSocialPreview } from './link-preview-metadata.js';
 import { buildPaymentReminder, buildSplitPayment, buildSplitPaymentUpdate } from './payment-messages.js';
 import { NATIVE_FLOW_BUTTON_LIMIT, WEB_SUPPORTED_INTERACTIVE_FLOWS, getNativeFlowNameByButtonName } from './native-flow.js';
 import { buildButtonsMessage, buildInteractiveMessage, buildListMessage, buildNativeFlowButton, buildNativeFlowResponse, buildTemplateMessage } from './interactive.js';
+import { buildButtonLocationInteractive, makeStickerPack } from './zeus-helpers.js';
 
 const trimEmptyValues = (object) => {
     for (const key of Object.keys(object)) {
@@ -1756,8 +1757,12 @@ export const generateWAMessageContent = async (message, options) => {
             }
         }
     }
-    else if (hasNonNullishProperty(message, 'stickers')) {
-        m.stickerPackMessage = await prepareStickerPackMessage(message, options);
+    else if (hasNonNullishProperty(message, 'stickerPack') || hasNonNullishProperty(message, 'stickers')) {
+        const packInput = message.stickerPack && typeof message.stickerPack === 'object' ? message.stickerPack : message;
+        m.stickerPackMessage = await prepareStickerPackMessage(makeStickerPack(packInput).stickerPack, options);
+    }
+    else if (hasNonNullishProperty(message, 'buttonLocation')) {
+        m.interactiveMessage = buildButtonLocationInteractive(message.buttonLocation);
     }
     else if (hasNonNullishProperty(message, 'pin')) {
         m.pinInChatMessage = {};
