@@ -84,6 +84,7 @@ export declare class ButtonV2 extends BaseBuilder {
   constructor(client: any);
   loadFrom(msg: any): this;
   addButton(displayText?: string, buttonId?: string): this;
+  addReply(displayText?: string, buttonId?: string): this;
   addRawButton(obj: Record<string, any>): this;
   setRawThumbnail(thumbnail: string): this;
   setThumbnail(path: any): this;
