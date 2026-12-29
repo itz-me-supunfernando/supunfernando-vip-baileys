@@ -9,7 +9,7 @@ import { aggregateMessageKeysNotFromMe, assertMediaContent, assertMeId, bindWait
 import { AssociationType } from '../Types/index.js';
 import { makeStatusMentionMessage } from '../Utils/modern-messages.js';
 import { prepareAudioStickerMessage } from '../Utils/messages.js';
-import { convertToVoiceNote, isOggOpus, makeStickerPack, normalizeInteractivePayload } from '../Utils/zeus-helpers.js';
+import { convertToVoiceNote, isOggOpus, makeStickerPack, normalizeInteractivePayload } from '../Utils/vip-helpers.js';
 import { buildStatusReaction, buildStatusReceiptTargets, STATUS_BROADCAST_JID, statusPosterJid } from '../Utils/status-helpers.js';
 import { buildStickerReactionMessage, clampStickerReactionCount } from '../Utils/sticker-reaction.js';
 import { commitSenderKeyDelivery, pickSenderKeyRecipients, senderKeyResetSummary } from '../Utils/sender-key-memory.js';

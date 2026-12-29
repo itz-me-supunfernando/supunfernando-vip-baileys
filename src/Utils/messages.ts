@@ -17,7 +17,7 @@ import { buildSocialPreview } from './link-preview-metadata.js';
 import { buildPaymentReminder, buildSplitPayment, buildSplitPaymentUpdate } from './payment-messages.js';
 import { NATIVE_FLOW_BUTTON_LIMIT, WEB_SUPPORTED_INTERACTIVE_FLOWS, getNativeFlowNameByButtonName } from './native-flow.js';
 import { buildButtonsMessage, buildInteractiveMessage, buildListMessage, buildNativeFlowButton, buildNativeFlowResponse, buildTemplateMessage } from './interactive.js';
-import { buildButtonLocationInteractive, makeStickerPack } from './zeus-helpers.js';
+import { buildButtonLocationInteractive, makeStickerPack } from './vip-helpers.js';
 
 const trimEmptyValues = (object) => {
     for (const key of Object.keys(object)) {

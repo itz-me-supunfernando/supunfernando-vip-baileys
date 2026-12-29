@@ -255,17 +255,18 @@ function normalizeNativeFlowButtonsList(buttons = []) {
         const icon = btn.icon ? String(btn.icon).toUpperCase() : undefined;
 
         if (typeof btn.buttonParamsJson === 'string') {
-            if (!icon || !btn.buttonParamsJson) {
-                return { name: btn.name, buttonParamsJson: btn.buttonParamsJson };
+            const rawJson = btn.buttonParamsJson.trim() || '{}';
+            if (!icon) {
+                return { name: btn.name, buttonParamsJson: rawJson };
             }
             try {
-                const parsed = JSON.parse(btn.buttonParamsJson);
+                const parsed = JSON.parse(rawJson);
                 if (!parsed.icon) {
                     parsed.icon = icon;
                 }
                 return { name: btn.name, buttonParamsJson: JSON.stringify(parsed) };
             } catch {
-                return { name: btn.name, buttonParamsJson: btn.buttonParamsJson };
+                return { name: btn.name, buttonParamsJson: rawJson };
             }
         }
 
