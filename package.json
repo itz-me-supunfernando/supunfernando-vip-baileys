@@ -17,14 +17,14 @@
   "scripts": {
     "build": "tsc -P tsconfig.build.json && tsc-esm-fix --tsconfig=tsconfig.build.json --ext=.js && node -e \"import('fs').then(fs=>fs.cpSync('src/assets','lib/assets',{recursive:true}))\"",
     "build:docs": "typedoc --plugin typedoc-plugin-markdown --out docs/api src/index.ts",
-    "build:all": "pnpm run build && pnpm run build:docs",
+    "build:all": "npm run build && npm run build:docs",
     "gen:protobuf": "sh WAProto/GenerateStatics.sh",
     "lint": "tsc --noEmit && eslint src --ext .ts,.mts",
     "lint:fix": "eslint src --fix --ext .ts,.mts",
     "test": "node --test src/__tests__/*.test.ts src/__tests__/*/*.test.ts",
-    "prepare": "pnpm run build",
-    "prepack": "pnpm run build",
-    "prepublishOnly": "pnpm run build",
+    "prepare": "npm run build",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run build",
     "preinstall": "node ./engine-requirements.js"
   },
   "engines": {
