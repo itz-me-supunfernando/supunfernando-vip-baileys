@@ -1,0 +1,41 @@
+/* supunfernando-vip-baileys — Maintained by Mr. Supun Fernando (https://supunofc.site). */
+export const S_WHATSAPP_NET: "@s.whatsapp.net";
+export const OFFICIAL_BIZ_JID: "16505361212@c.us";
+export const SERVER_JID: "server@c.us";
+export const PSA_WID: "0@c.us";
+export const STORIES_JID: "status@broadcast";
+export const LOCATION_BROADCAST_JID: "location@broadcast";
+export const META_AI_JID: "13135550002@c.us";
+export const WAJIDDomains: any;
+export function getServerFromDomainType(initialServer: any, domainType: any): any;
+export function jidEncode(user: any, server: any, device: any, agent: any): string;
+export function jidDecode(jid: any): {
+    server: any;
+    user: any;
+    domainType: any;
+    device: number | undefined;
+} | undefined;
+export function areJidsSameUser(jid1: any, jid2: any): boolean;
+export function isJidMetaAI(jid: any): any;
+export function isPnUser(jid: any): any;
+export function isLidUser(jid: any): any;
+export function isJidBroadcast(jid: any): any;
+export function isJidGroup(jid: any): any;
+export function isJidStatusBroadcast(jid: any): boolean;
+export function isJidLocationBroadcast(jid: any): boolean;
+export function isJidNewsletter(jid: any): any;
+export function isHostedPnUser(jid: any): any;
+export function isHostedLidUser(jid: any): any;
+export function isJidBot(jid: any): any;
+export function jidNormalizedUser(jid: any): string;
+export function normalizePhoneNumber(phoneNumber: string | number): string;
+export function normalizeJid(value: string | number, aliases?: Record<string, string | number> | Map<string, string | number>): string;
+export function normalizeGroupJid(value: string | number, aliases?: Record<string, string | number> | Map<string, string | number>): string;
+export function normalizeNewsletterJid(value: string | number, aliases?: Record<string, string | number> | Map<string, string | number>): string;
+export function createJidResolver(initialAliases?: Record<string, string | number> | Map<string, string | number>): {
+    resolve: (value: string | number) => string;
+    setAlias: (alias: string, value: string | number) => string;
+    removeAlias: (alias: string) => boolean;
+    getAliases: () => Record<string, string>;
+};
+export function transferDevice(fromJid: any, toJid: any): string;

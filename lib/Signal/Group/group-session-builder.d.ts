@@ -1,0 +1,8 @@
+/* supunfernando-vip-baileys — Maintained by Mr. Supun Fernando (https://supunofc.site). */
+export class GroupSessionBuilder {
+    constructor(senderKeyStore: any);
+    senderKeyStore: any;
+    process(senderKeyName: any, senderKeyDistributionMessage: any): Promise<void>;
+    create(senderKeyName: any): Promise<SenderKeyDistributionMessage>;
+}
+import { SenderKeyDistributionMessage } from './sender-key-distribution-message.js';

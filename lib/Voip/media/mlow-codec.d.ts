@@ -1,0 +1,77 @@
+export const MLOW_ENCODER_CTL: Readonly<{
+    SUBFRAME_IMPORTANCE: 4060;
+    USE_SPEECH_ACTIVITY_FLATNESS: 4062;
+    VAD_NON_BINARY: 4066;
+    VAD_HIGHPASS_SHARPNESS: 4068;
+}>;
+export class MLowCodec {
+    static create(opts?: {}): Promise<MLowCodec>;
+    encoder: null;
+    decoder: null;
+    frameSize: number;
+    logger: {
+        level: string;
+        trace: () => void;
+        debug: () => void;
+        media: () => void;
+        info: () => void;
+        warn: () => void;
+        error: () => void;
+        child: (_bindings: any, options: any) => /*elided*/ any;
+    };
+    decodeErrors: number;
+    decodeSuccess: number;
+    plcFrames: number;
+    fecFrames: number;
+    lateFrames: number;
+    concealCapped: number;
+    opts: {};
+    packetLossPercent: number;
+    maxConcealFrames: number;
+    lastSeq: number;
+    lastDecodedSamples: number;
+    pcmScratch: Int16Array<ArrayBuffer>;
+    lib: null;
+    encoderOptions: null;
+    spareEncoder: null;
+    spareBuilding: boolean;
+    generation: number;
+    frameIndex: number;
+    lastRenewFrame: number;
+    renewCount: number;
+    silenceScratch: Float32Array<ArrayBuffer>;
+    init(opts: any): Promise<void>;
+    prepareSpare(): void;
+    renewEncoder(pcm: any, original: any): Uint8Array<ArrayBuffer>;
+    encode(float32Audio: any): any;
+    decode(mlowFrame: any): any;
+    decodeSequenced(seq: any, packet: any, onFrame: any): void;
+    resetSequence(): void;
+    setExpectedPacketLossPercent(percent: any): void;
+    getExpectedPacketLossPercent(): number;
+    applyEncoderTunables(tunables: any): void;
+    getStats(): {
+        success: number;
+        errors: number;
+        plc: number;
+        fec: number;
+        late: number;
+        concealCapped: number;
+        vadRenew: number;
+    };
+    getFrameSize(): number;
+    getFrameDurationMs(): number;
+    getSampleRate(): number;
+    getMaxConcealFrames(): number;
+    reset(): Promise<void>;
+    destroy(): void;
+    concealGap(missing: any, nextPacket: any, onFrame: any): void;
+    tryDecode(mlowFrame: any): any;
+    recoverPrevious(nextPacket: any, frameSize: any): any;
+    conceal(frameSize: any): any;
+    concealFrameSize(): number;
+    silence(frameSize: any): Float32Array<ArrayBuffer>;
+    writeCtlOn(enc: any, request: any, value: any): void;
+    writeCtl(request: any, value: any): void;
+}
+//# sourceMappingURL=mlow-codec.d.ts.map

@@ -1,0 +1,58 @@
+export class WaCallManager extends EventEmitter<[never]> {
+    constructor(config: any);
+    deps: any;
+    stores: any;
+    logger: any;
+    maxConcurrentCalls: any;
+    calls: Map<any, any>;
+    startCall(options: any): Promise<string>;
+    acceptCall(callId: any): Promise<void>;
+    rejectCall(callId: any, reason?: any): Promise<void>;
+    endCall(callId: any, reason?: any): Promise<void>;
+    setMute(callId: any, muted: any): void;
+    setHandRaised(callId: any, raised: any): Promise<void>;
+    setScreenShare(callId: any, sharing: any): Promise<void>;
+    sendReaction(callId: any, reaction: any): any;
+    loadAudio(callId: any, audioPath: any): Promise<void>;
+    loadVideo(callId: any, videoPath: any): Promise<void>;
+    enableVideoMidCall(callId: any): Promise<void>;
+    disableVideoMidCall(callId: any, options: any): Promise<void>;
+    startVideoMidCall(callId: any): Promise<void>;
+    stopVideoMidCall(callId: any, options: any): Promise<void>;
+    swapVideoSource(callId: any, videoPath: any): Promise<void>;
+    setExternalAudioMode(callId: any, enabled: any): void;
+    feedLiveAudio(callId: any, data: any): any;
+    getLiveBufferMs(callId: any): any;
+    getFeedWatermarksMs(): {
+        pauseMs: number;
+        resumeMs: number;
+    };
+    getCall(callId: any): any;
+    getCalls(): any[];
+    handleCallOffer(node: any, peerJid: any): Promise<void>;
+    handleCallAccept(node: any, peerJid: any): Promise<void>;
+    handleCallPreaccept(node: any, peerJid: any): Promise<void>;
+    handleCallTransport(node: any, peerJid: any): Promise<void>;
+    handleCallAck(node: any): Promise<void>;
+    handleCallRelaylatency(node: any, peerJid: any): Promise<void>;
+    handleRelayElection(node: any): void;
+    handleCallMuteV2(node: any, peerJid: any): Promise<void>;
+    handleCallUserAction(node: any, peerJid: any): void;
+    handleCallRaiseHand(node: any, peerJid: any): void;
+    handleCallScreenShare(node: any): void;
+    handleCallVideo(node: any): Promise<void>;
+    handleCallTerminate(node: any): Promise<void>;
+    destroy(): void;
+    get activeCallCount(): number;
+    createSession(info: any, options?: {}): WaCallMediaSession;
+    getSessionOrThrow(callId: any): any;
+    resolveSessionFromNode(node: any): any;
+    resolveSessionForOfferAck(node: any): any;
+    emitState(call: any): void;
+    resolvePeerLid(peerJid: any): Promise<any>;
+    maybeUnblockWaitingCalls(): Promise<void>;
+    activateWaitingIncoming(session: any): Promise<void>;
+}
+import { EventEmitter } from 'node:events';
+import { WaCallMediaSession } from './WaCallMediaSession.js';
+//# sourceMappingURL=WaCallManager.d.ts.map
