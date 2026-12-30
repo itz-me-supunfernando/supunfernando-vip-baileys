@@ -1,4 +1,13 @@
 // @ts-nocheck
+/**
+ * ╔══════════════════════════════════════════════════════════════════════════╗
+ * ║  supunfernando-vip-baileys — High-Speed WhatsApp Web Multi-Device API    ║
+ * ║  Maintained by Mr. Supun Fernando                                        ║
+ * ║  Website  : https://supunofc.site                                        ║
+ * ║  YouTube  : https://youtube.com/@darkshadow_zap                          ║
+ * ║  WhatsApp : https://whatsapp.com/channel/0029Vb76Ri8JkK7GrUmDbp1x        ║
+ * ╚══════════════════════════════════════════════════════════════════════════╝
+ */
 const H264_STAP_A_TYPE = 24;
 const H264_FUA_TYPE = 28;
 const MTU_PAYLOAD_MAX = 800;

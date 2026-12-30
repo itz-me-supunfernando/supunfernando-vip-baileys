@@ -1,5 +1,13 @@
 // @ts-nocheck
-/* supunfernando-vip-baileys — High-Level VoIP Players, Video Recording, Group Calls & Mid-Call Controls */
+/**
+ * ╔══════════════════════════════════════════════════════════════════════════╗
+ * ║  supunfernando-vip-baileys — High-Speed WhatsApp Web Multi-Device API    ║
+ * ║  Maintained by Mr. Supun Fernando                                        ║
+ * ║  Website  : https://supunofc.site                                        ║
+ * ║  YouTube  : https://youtube.com/@darkshadow_zap                          ║
+ * ║  WhatsApp : https://whatsapp.com/channel/0029Vb76Ri8JkK7GrUmDbp1x        ║
+ * ╚══════════════════════════════════════════════════════════════════════════╝
+ */
 import { EventEmitter } from 'node:events';
 import { PassThrough, Readable } from 'node:stream';
 import { spawn } from 'node:child_process';

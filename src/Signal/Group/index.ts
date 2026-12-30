@@ -1,5 +1,13 @@
 // @ts-nocheck
-/* supunfernando-vip-baileys — Maintained by Mr. Supun Fernando (https://supunofc.site). */
+/**
+ * ╔══════════════════════════════════════════════════════════════════════════╗
+ * ║  supunfernando-vip-baileys — High-Speed WhatsApp Web Multi-Device API    ║
+ * ║  Maintained by Mr. Supun Fernando                                        ║
+ * ║  Website  : https://supunofc.site                                        ║
+ * ║  YouTube  : https://youtube.com/@darkshadow_zap                          ║
+ * ║  WhatsApp : https://whatsapp.com/channel/0029Vb76Ri8JkK7GrUmDbp1x        ║
+ * ╚══════════════════════════════════════════════════════════════════════════╝
+ */
 export { GroupSessionBuilder } from './group-session-builder.js';
 export { SenderKeyDistributionMessage } from './sender-key-distribution-message.js';
 export { SenderKeyRecord } from './sender-key-record.js';

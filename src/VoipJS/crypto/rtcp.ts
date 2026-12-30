@@ -1,4 +1,13 @@
 // @ts-nocheck
+/**
+ * ╔══════════════════════════════════════════════════════════════════════════╗
+ * ║  supunfernando-vip-baileys — High-Speed WhatsApp Web Multi-Device API    ║
+ * ║  Maintained by Mr. Supun Fernando                                        ║
+ * ║  Website  : https://supunofc.site                                        ║
+ * ║  YouTube  : https://youtube.com/@darkshadow_zap                          ║
+ * ║  WhatsApp : https://whatsapp.com/channel/0029Vb76Ri8JkK7GrUmDbp1x        ║
+ * ╚══════════════════════════════════════════════════════════════════════════╝
+ */
 import { writeUInt32BE, writeBigUInt64BE } from '../bytes.js';
 import { aesCtr128, hmacSha1 } from './primitives.js';
 import { RTCP_AUTH_TAG_LEN, SRTCP_LABEL } from '../types.js';

@@ -1,4 +1,13 @@
 // @ts-nocheck
+/**
+ * ╔══════════════════════════════════════════════════════════════════════════╗
+ * ║  supunfernando-vip-baileys — High-Speed WhatsApp Web Multi-Device API    ║
+ * ║  Maintained by Mr. Supun Fernando                                        ║
+ * ║  Website  : https://supunofc.site                                        ║
+ * ║  YouTube  : https://youtube.com/@darkshadow_zap                          ║
+ * ║  WhatsApp : https://whatsapp.com/channel/0029Vb76Ri8JkK7GrUmDbp1x        ║
+ * ╚══════════════════════════════════════════════════════════════════════════╝
+ */
 import { getNodeChildren, getNodeChildrenByTag, getNodeTextContent } from '../shim/transport.js';
 import { base64ToBytes, bytesToBase64 } from '../shim/util.js';
 import { TEXT_DECODER } from '../bytes.js';

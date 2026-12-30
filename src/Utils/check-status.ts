@@ -1,5 +1,13 @@
 // @ts-nocheck
-/* supunfernando-vip-baileys — Maintained by Mr. Supun Fernando (https://supunofc.site). */
+/**
+ * ╔══════════════════════════════════════════════════════════════════════════╗
+ * ║  supunfernando-vip-baileys — High-Speed WhatsApp Web Multi-Device API    ║
+ * ║  Maintained by Mr. Supun Fernando                                        ║
+ * ║  Website  : https://supunofc.site                                        ║
+ * ║  YouTube  : https://youtube.com/@darkshadow_zap                          ║
+ * ║  WhatsApp : https://whatsapp.com/channel/0029Vb76Ri8JkK7GrUmDbp1x        ║
+ * ╚══════════════════════════════════════════════════════════════════════════╝
+ */
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 const DEFAULT_UA = 'WhatsApp/2.25.19.83 Android/14 Device/Google-Pixel_8';
 const GRAPHQL_UA = 'WhatsApp/2.25.25.73 Android';

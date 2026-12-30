@@ -1,4 +1,12 @@
-/* supunfernando-vip-baileys — Unified Multi-DB & Encrypted Session Storage */
+/**
+ * ╔══════════════════════════════════════════════════════════════════════════╗
+ * ║  supunfernando-vip-baileys — High-Speed WhatsApp Web Multi-Device API    ║
+ * ║  Maintained by Mr. Supun Fernando                                        ║
+ * ║  Website  : https://supunofc.site                                        ║
+ * ║  YouTube  : https://youtube.com/@darkshadow_zap                          ║
+ * ║  WhatsApp : https://whatsapp.com/channel/0029Vb76Ri8JkK7GrUmDbp1x        ║
+ * ╚══════════════════════════════════════════════════════════════════════════╝
+ */
 import { createAutoSaveBinder, makeAuthStateFromStore, type AuthEncryptionKey, type AuthStore, type AuthStoreEntry } from './auth-store.js';
 import { useKeyvAuthState } from './use-keyv-auth-state.js';
 import { useMongoAuthState } from './use-mongo-auth-state.js';

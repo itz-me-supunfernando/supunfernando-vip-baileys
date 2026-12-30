@@ -1,4 +1,13 @@
 // @ts-nocheck
+/**
+ * ╔══════════════════════════════════════════════════════════════════════════╗
+ * ║  supunfernando-vip-baileys — High-Speed WhatsApp Web Multi-Device API    ║
+ * ║  Maintained by Mr. Supun Fernando                                        ║
+ * ║  Website  : https://supunofc.site                                        ║
+ * ║  YouTube  : https://youtube.com/@darkshadow_zap                          ║
+ * ║  WhatsApp : https://whatsapp.com/channel/0029Vb76Ri8JkK7GrUmDbp1x        ║
+ * ╚══════════════════════════════════════════════════════════════════════════╝
+ */
 import { bytesToHex } from '../shim/util.js';
 import { concatBytes, readBigUInt64BE, readUInt16BE, readUInt32BE, TEXT_DECODER, writeUInt16BE, writeUInt32BE } from '../bytes.js';
 import { hmacSha1, randomBytes } from '../crypto/primitives.js';

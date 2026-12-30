@@ -1,5 +1,13 @@
 // @ts-nocheck
-/* supunfernando-vip-baileys — Maintained by Mr. Supun Fernando (https://supunofc.site). */
+/**
+ * ╔══════════════════════════════════════════════════════════════════════════╗
+ * ║  supunfernando-vip-baileys — High-Speed WhatsApp Web Multi-Device API    ║
+ * ║  Maintained by Mr. Supun Fernando                                        ║
+ * ║  Website  : https://supunofc.site                                        ║
+ * ║  YouTube  : https://youtube.com/@darkshadow_zap                          ║
+ * ║  WhatsApp : https://whatsapp.com/channel/0029Vb76Ri8JkK7GrUmDbp1x        ║
+ * ╚══════════════════════════════════════════════════════════════════════════╝
+ */
 import { mkdir, readdir, readFile } from 'fs/promises';
 import { dirname, join } from 'path';
 import { proto } from '../../WAProto/index.js';
