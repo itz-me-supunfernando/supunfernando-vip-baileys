@@ -425,6 +425,13 @@ function signalStorage({ creds, keys }, lidMapping) {
                 privKey: Buffer.from(signedIdentityKey.private),
                 pubKey: Buffer.from(generateSignalPubKey(signedIdentityKey.public))
             };
+        },
+        getOurIdentityKeyPair: () => {
+            const { signedIdentityKey } = creds;
+            return {
+                privKey: Buffer.from(signedIdentityKey.private),
+                pubKey: Buffer.from(generateSignalPubKey(signedIdentityKey.public))
+            };
         }
     };
 }

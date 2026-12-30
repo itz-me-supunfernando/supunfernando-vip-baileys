@@ -524,23 +524,38 @@ export async function createWhatsAppCallLink(sock, { type = 'video', startTime, 
  * Preview a WhatsApp call link using the VoIP coordinator.
  */
 export async function previewWhatsAppCallLink(sock, linkOrToken, { videoEnabled = true, lobbyEntryType = 0, username } = {}) {
+    const token = extractCallLinkToken(linkOrToken);
+    if (!token) {
+        throw new Error('previewWhatsAppCallLink requires a valid call link URL or token');
+    }
     const voip = new Voip(sock);
     await voip.listen();
-    const token = extractCallLinkToken(linkOrToken);
     const coordinator = voip.coordinator;
     if (typeof coordinator?.previewCallLink === 'function') {
         return await coordinator.previewCallLink(token, videoEnabled, lobbyEntryType, username || sock.user?.name || 'User');
     }
-    throw new Error('previewCallLink is not supported by this VoIP coordinator');
+    if (typeof sock?.query === 'function') {
+        const id = typeof sock.generateMessageTag === 'function' ? sock.generateMessageTag() : `${Date.now()}`;
+        const result = await sock.query({
+            tag: 'call',
+            attrs: { id, to: '@call' },
+            content: [{ tag: 'link_preview', attrs: { token, ...(videoEnabled ? { video: 'true' } : {}) } }]
+        });
+        return { token, attrs: result?.attrs, content: result?.content };
+    }
+    throw new Error('previewCallLink is not supported on this socket');
 }
 
 /**
- * Preview and join a WhatsApp call link (and optionally play media).
+ * Preview and join a WhatsApp call link.
  */
 export async function joinWhatsAppCallLink(sock, linkOrToken, { videoEnabled = true, lobbyEntryType = 0, username } = {}) {
+    const token = extractCallLinkToken(linkOrToken);
+    if (!token) {
+        throw new Error('joinWhatsAppCallLink requires a valid call link URL or token');
+    }
     const voip = new Voip(sock);
     await voip.listen();
-    const token = extractCallLinkToken(linkOrToken);
     const coordinator = voip.coordinator;
     if (typeof coordinator?.previewAndJoinCallLink === 'function') {
         return await coordinator.previewAndJoinCallLink(token, videoEnabled, lobbyEntryType, username || sock.user?.name || 'User');
@@ -549,5 +564,14 @@ export async function joinWhatsAppCallLink(sock, linkOrToken, { videoEnabled = t
         await previewWhatsAppCallLink(sock, token, { videoEnabled, lobbyEntryType, username });
         return await coordinator.joinCallLink();
     }
-    throw new Error('joinCallLink is not supported by this VoIP coordinator');
+    if (typeof sock?.query === 'function') {
+        const id = typeof sock.generateMessageTag === 'function' ? sock.generateMessageTag() : `${Date.now()}`;
+        const result = await sock.query({
+            tag: 'call',
+            attrs: { id, to: '@call' },
+            content: [{ tag: 'link_join', attrs: { token, ...(videoEnabled ? { video: 'true' } : {}) } }]
+        });
+        return { token, attrs: result?.attrs, content: result?.content };
+    }
+    throw new Error('joinCallLink is not supported on this socket');
 }
