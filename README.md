@@ -1596,6 +1596,120 @@ controller.block('94770000000')
 controller.start()
 ```
 
+### Auto-Answer, Voicemail Mode & Auto Call Recording (`VipCallController`)
+
+```javascript
+import { createCallAutoAnswer, CallMemoryGuard } from 'supunfernando-vip-baileys/voip'
+
+const callCtrl = await createCallAutoAnswer(sock, {
+    enabled: true,
+    minDelayMs: 1000,
+    maxDelayMs: 2500,
+    groupPolicy: 'reject',               // 'reject' | 'ignore' | 'answer'
+    callerCooldownMs: 10 * 60 * 1000,    // 10 min per-caller cooldown
+    maxConcurrentCalls: 1,
+    globalMaxConcurrentCalls: 2,
+    maxDurationMs: 60000,
+    hangupOnEnd: true,
+    memoryGuard: new CallMemoryGuard({ softLimitMb: 380, hardLimitMb: 450 }),
+    allowList: ['94771234567'],          // optional allowlist
+    blockList: ['94770000000'],          // optional blocklist
+    busyMessage: '📞 Busy right now, please text instead!',
+    afterCallMessage: '✅ Call ended. Thank you!',
+
+    // Auto-record every answered call & send voice note to owner
+    autoRecordCalls: true,
+    recordToJid: '94771234567@s.whatsapp.net',
+
+    // Voicemail Mode: play greeting, record caller, forward voice note to owner
+    voicemail: {
+        enabled: true,
+        greetingAudio: './greeting.mp3',
+        ownerJid: '94771234567@s.whatsapp.net',
+        maxRecordMs: 30000,
+        ptt: true
+    }
+})
+
+console.log(callCtrl.stats()) // { activeBotCalls, globalActiveCalls, answeredTotal, rejectedTotal, failedTotal }
+```
+
+### Fake Video Call (`startFakeVideoCall`)
+
+```javascript
+import { startFakeVideoCall } from 'supunfernando-vip-baileys/voip'
+
+const { call } = await startFakeVideoCall(sock, '94771234567@s.whatsapp.net', './video.mp4', {
+    resolution: '720p',
+    loop: true,
+    autoEndCall: true,
+    autoRecord: true,
+    recordToJid: '94771234567@s.whatsapp.net'
+})
+```
+
+### Call Link Helpers (`createWhatsAppCallLink`, `previewWhatsAppCallLink`, `joinWhatsAppCallLink`)
+
+```javascript
+import {
+    createWhatsAppCallLink,
+    previewWhatsAppCallLink,
+    joinWhatsAppCallLink
+} from 'supunfernando-vip-baileys/voip'
+
+const link = await createWhatsAppCallLink(sock, { type: 'video' })
+console.log('Call Link:', link.url)
+
+const preview = await previewWhatsAppCallLink(sock, link.url)
+await joinWhatsAppCallLink(sock, link.url, { videoEnabled: true })
+```
+
+### Dynamic Players, Incoming Video Recording, Group Calls & Mid-Call Controls
+
+```javascript
+import {
+    createAudioPlayer,
+    createVideoPlayer,
+    createAudioResource,
+    createVideoResource,
+    createVideoReceiverStream,
+    createVideoFileWriter,
+    placeGroupCall,
+    onGroupCallNotice,
+    startVideo,
+    stopVideo,
+    swapCallVideo,
+    raiseCallHand,
+    reactToCall,
+    setCallScreenShare
+} from 'supunfernando-vip-baileys/voip'
+
+// Group call + notice listener
+onGroupCallNotice(sock, (notice) => console.log('Group call started:', notice))
+const { voip, call } = await placeGroupCall(sock, '120363000000000000@g.us', './intro.mp3')
+
+// Dynamic audio/video players
+const audioPlayer = createAudioPlayer()
+audioPlayer.attach(voip, call.callId)
+await audioPlayer.play(createAudioResource('./music.mp3'))
+
+const videoPlayer = createVideoPlayer()
+videoPlayer.attach(voip, call.callId)
+await videoPlayer.play(createVideoResource('./clip.mp4', { width: 640, height: 360, fps: 15 }))
+
+// Record incoming video stream to MP4
+const videoStream = createVideoReceiverStream(voip, call.callId)
+videoStream.pipe(createVideoFileWriter('./recorded_call.mp4', { fps: 15 }))
+
+// Mid-call controls
+await startVideo(voip, call.callId)
+await swapCallVideo(voip, call.callId, './next_clip.mp4')
+await raiseCallHand(voip, call.callId, true)
+await reactToCall(voip, call.callId, '👍')
+await setCallScreenShare(voip, call.callId, true)
+await stopVideo(voip, call.callId)
+```
+
 ---
 
 ## 🎤 Voice Recognition (`voiceRecognition`)
