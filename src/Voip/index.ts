@@ -692,6 +692,7 @@ _Voip_conn = new WeakMap(), _Voip_client = new WeakMap(), _Voip_clientForConn = 
 };
 export { Voip, VoipCall, VoipClient, ActiveCall, WaVoipCoordinator, RESOLUTION_PRESETS, CallRecorder, VoipController, createVoipController, float32ToPcm16, startRecording, stopRecording, stopAndSendRecording, isRecording, getRecording, getActiveRecordingIds, listRecordings };
 export { VipCallController, CallConcurrencyLimiter, CallMemoryGuard, PlaylistPicker, createCallAutoAnswer, startFakeVideoCall, createWhatsAppCallLink, previewWhatsAppCallLink, joinWhatsAppCallLink } from './call-auto-answer.js';
+export * from './call-features.js';
 export * from './types.js';
 export function makeVoipClient(socket, options = {}) {
     return new VoipClient({ existingSocket: socket, ...options });
