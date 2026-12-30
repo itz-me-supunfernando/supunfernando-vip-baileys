@@ -282,8 +282,8 @@ export class VipCallController extends EventEmitter {
             return;
         }
         const callId = offer.id || offer.callId;
-        const callerJid = offer.from || offer.caller || offer.chatId;
-        const isGroup = Boolean(offer.isGroup || (offer.chatId && String(offer.chatId).endsWith('@g.us')));
+        const callerJid = offer.jid || offer.from || offer.caller || offer.creator || offer.chatId;
+        const isGroup = Boolean(offer.info?.isGroup || offer.isGroup || (offer.chatId && String(offer.chatId).endsWith('@g.us')));
         const isVideo = Boolean(offer.isVideo);
 
         if (!callId || !callerJid) {
@@ -430,7 +430,7 @@ export class VipCallController extends EventEmitter {
         }
         this._voip = new Voip(this.sock);
         await this._voip.listen();
-        this._unsubIncoming = this._voip.incoming((offer) => {
+        this._unsubIncoming = this._voip.onIncoming((offer) => {
             void this._handleIncomingOffer(offer);
         });
         return this._voip;
